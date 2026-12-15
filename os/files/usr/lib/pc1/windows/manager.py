@@ -31,9 +31,16 @@ import urllib.request
 import uuid
 
 
-BASE = Path(os.environ.get("MARWANOS_WINDOWS_HOME", str(Path.home() / ".local/share/marwanos/windows")))
-RECIPES = Path(os.environ.get("MARWANOS_WINDOWS_RECIPES", str(Path(__file__).with_name("recipes.json"))))
-RUNNER = os.environ.get("MARWANOS_WINDOWS_RUNTIME", "umu-run")
+def _pc1_data(home, name, legacy):
+    """~/.local/share/pc1/<name>, or the MarwanOS-era folder while only that exists."""
+    current = Path(home) / ".local/share/pc1" / name
+    old = Path(home) / ".local/share/marwanos" / legacy
+    return old if old.is_dir() and not current.exists() else current
+
+
+BASE = Path(os.environ.get("PC1_WINDOWS_HOME", str(_pc1_data(Path.home(), "windows", "windows"))))
+RECIPES = Path(os.environ.get("PC1_WINDOWS_RECIPES", str(Path(__file__).with_name("recipes.json"))))
+RUNNER = os.environ.get("PC1_WINDOWS_RUNTIME", "umu-run")
 HELPER = str(Path(__file__).resolve())
 ACTIVE = {"queued", "downloading", "verifying", "installing", "removing"}
 
@@ -593,8 +600,8 @@ def managed_games(prefix, create=False):
         (drive / "Games").symlink_to(destination, target_is_directory=True)
         try:
             # Test the actual mapped path, rather than just permission bits.
-            with tempfile.TemporaryFile(dir=drive / "Games", prefix=".marwanos-write-") as probe:
-                probe.write(b"MarwanOS installation directory check")
+            with tempfile.TemporaryFile(dir=drive / "Games", prefix=".pc1-write-") as probe:
+                probe.write(b"PC1 installation directory check")
                 probe.flush()
         except OSError as error:
             raise InstallError(f"The default installation folder is not writable: {destination}") from error
@@ -852,7 +859,7 @@ def inno_installer(path):
 
 
 def load_profiles():
-    profile_path = Path(os.environ.get("MARWANOS_PROFILES_HELPER", str(Path(__file__).resolve().parents[1] / "profiles.py")))
+    profile_path = Path(os.environ.get("PC1_PROFILES_HELPER", str(Path(__file__).resolve().parents[1] / "profiles.py")))
     spec = importlib.util.spec_from_file_location("pc1_windows_profiles", profile_path)
     profiles = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(profiles)
@@ -911,7 +918,7 @@ def local_setup(base, key, source, portable=False, guided=False):
             with (logs / (key + ".log")).open("wb") as log:
                 with contextlib.ExitStack() as stack:
                     if guided:
-                        bridge = Path(os.environ.get("MARWANOS_SETUP_BRIDGE", str(Path(__file__).with_name("setup-bridge.exe"))))
+                        bridge = Path(os.environ.get("PC1_SETUP_BRIDGE", str(Path(__file__).with_name("setup-bridge.exe"))))
                         if not bridge.is_file():
                             raise InstallError("Controller setup needs the updated system helper. Use Original Windows setup.")
                         ui = setup_ui_directory(base, key)
@@ -922,9 +929,9 @@ def local_setup(base, key, source, portable=False, guided=False):
                         shutil.copyfile(bridge, runtime_bridge)
                         runtime_bridge.chmod(0o600)
                         env = runtime_env(prefix, installing=True)
-                        env["MARWANOS_SETUP_DESTINATION"] = r"C:\Games"
-                        env["MARWANOS_SETUP_HOST_DIRECTORY"] = str(games)
-                        env["MARWANOS_SETUP_INNO"] = "1" if inno else "0"
+                        env["PC1_SETUP_DESTINATION"] = r"C:\Games"
+                        env["PC1_SETUP_HOST_DIRECTORY"] = str(games)
+                        env["PC1_SETUP_INNO"] = "1" if inno else "0"
                         env["DISPLAY"] = stack.enter_context(hidden_display(log))
                         windows_path = lambda path: "Z:" + str(path).replace("/", "\\")
                         args = [RUNNER, str(runtime_bridge), windows_path(installer),

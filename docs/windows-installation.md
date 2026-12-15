@@ -151,7 +151,7 @@ environments, not security sandboxes.
 
 ## Automatic recipe worker and data contract
 
-`marwanos-windows.service` runs `windows/manager.py daemon` as **player**.
+`pc1-windows.service` runs `windows/manager.py daemon` as **player**.
 It has a private `/tmp` and device namespace; each installer gets an Xvfb display
 with TCP disabled. It does not inherit the shell's X11/Wayland display or Steam
 window tags. GLX is disabled on the installer's Xvfb: the NVIDIA image's GLX
@@ -160,7 +160,7 @@ initialization crashed in the GPU-less acceptance container, while the installer
 This prevents installer windows and runtime setup dialogs from
 appearing on the TV. Wine prefixes themselves are not security sandboxes.
 
-The default data root is `~player/.local/share/marwanos/windows`:
+The default data root is `~player/.local/share/pc1/windows`:
 
 | Path | Contract |
 |---|---|
@@ -237,11 +237,11 @@ confirmation, cancellation and focus. These are not a Proton compatibility test.
 The geometry fixture checks native backing pixels, minimize/resume of the same
 window and preservation of dialog and fullscreen dimensions on a real X11 display.
 
-Fixture overrides (development only): `MARWANOS_WINDOWS_HOME` for the state root,
-`MARWANOS_WINDOWS_RECIPES` for the worker's recipe file, and
-`MARWANOS_WINDOWS_RUNTIME` for its executable runner. Production uses the
+Fixture overrides (development only): `PC1_WINDOWS_HOME` for the state root,
+`PC1_WINDOWS_RECIPES` for the worker's recipe file, and
+`PC1_WINDOWS_RUNTIME` for its executable runner. Production uses the
 image-owned recipe and umu. The shell and worker must share the same state root.
-`MARWANOS_WINDOWS_HELPER` lets a bench shell use its matching staged helper.
+`PC1_WINDOWS_HELPER` lets a bench shell use its matching staged helper.
 `tests/test_windows_local.py` covers general setup arguments, session display,
 multipart files, invalid files, selection, portable apps and cancellation.
 The Files controller checks cover EXE/MSI routing, selection and focus restoration.
@@ -263,15 +263,15 @@ The run reported zero failures and no script/image errors. This uses simulated
 joypad events on the real bench, not physical-button or hotplug acceptance.
 
 Evidence is retained in `out/fdm-controller-*.png` and on the bench in
-`~player/.local/share/marwanos/guided-acceptance/evidence`. The optional harness is
+`~player/.local/share/pc1/guided-acceptance/evidence`. The optional harness is
 `tests/windows_setup_bench.gd`. The existing installed FDM app and source EXE were
 retained; disposable acceptance applications can be removed independently.
 
 The normal bench shell was refreshed using
 `scripts/install-controller-setup-bench.sh`. Its existing override unit now mounts
 the matching shell and Windows helper directory from
-`/var/marwanos/controller-setup-20261005`. The original service definition is saved
-as `/etc/systemd/system/marwanos-bench-fixes.service.before-controller-setup-20261005`.
+`/var/pc1/controller-setup-20261005`. The original service definition is saved
+as `/etc/systemd/system/pc1-bench-fixes.service.before-controller-setup-20261005`.
 To roll back, stop that unit, restore its saved definition, reload systemd and start
 the unit, then terminate the supervised shell to reload the previous export.
 No OS image was published or rebooted for this test.
@@ -303,7 +303,7 @@ hotplug and gamescope focus behavior still require a target run.
   property to X focus; it verifies real Wine process life and the connected shell
   code, with compositor arbitration still a hardware acceptance check.
 - A second real-runtime run used Openbox and xcompmgr with
-  `MARWANOS_COMPOSITOR=x11`, without that focus fixture. The real active-window
+  `PC1_COMPOSITOR=x11`, without that focus fixture. The real active-window
   property changed to the home window on Minimize and back to the Windows app on
   Resume. Three additional minimize/resume cycles preserved the same wrapper
   PID, and typing focus, close and removal passed. Launch readiness checked the
@@ -343,7 +343,7 @@ hotplug and gamescope focus behavior still require a target run.
   with its browser extension, and the staged bundle checksums passed.
 - The pinned 7-Zip installer downloaded, passed its hash check and installed
   unattended through umu 1.4.4 in a disposable container based on the existing
-  MarwanOS image, running as player. umu provisioned UMU-Proton-10.0-4 and
+  PC1 image, running as player. umu provisioned UMU-Proton-10.0-4 and
   Steam Linux Runtime sniper 3.0.20260805.254768. All three expected files were
   present and a library manifest was committed.
 - The real installed `7zFM.exe` mapped a visible 7-Zip window under Xvfb, then
@@ -383,10 +383,10 @@ limits.
 The `build` workflow publishes `ghcr.io/marwansummakieh/marwanos:latest` plus
 a dated version tag. Wait for its Push step to succeed, then run
 `sudo bootc upgrade` on the bench. Before rebooting, disable an existing
-`/var/marwanos/dev-shell/marwanos-shell` override by removing its executable bit:
-`sudo chmod a-x /var/marwanos/dev-shell/marwanos-shell` (only if that file exists).
+`/var/pc1/dev-shell/pc1-shell` override by removing its executable bit:
+`sudo chmod a-x /var/pc1/dev-shell/pc1-shell` (only if that file exists).
 The session then uses the shell and helper shipped together in the OS image.
-Final image acceptance requires `/var/marwanos/devmode` to be absent. The image
+Final image acceptance requires `/var/pc1/devmode` to be absent. The image
 enables SSH separately; that development marker is unnecessary for its checks.
-After `sudo systemctl reboot`, `/usr/share/marwanos/build-info` identifies the
+After `sudo systemctl reboot`, `/usr/share/pc1/build-info` identifies the
 running build. The old override remains on disk and can be re-enabled explicitly.

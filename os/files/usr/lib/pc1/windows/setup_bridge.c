@@ -478,11 +478,11 @@ int wmain(int argc, wchar_t **argv) {
     if (argc != 4) return 64;
     CoInitialize(NULL);
     fitgirl_source = fitgirl_name(argv[1]);
-    GetEnvironmentVariableW(L"MARWANOS_SETUP_DESTINATION", default_destination, 32768);
-    GetEnvironmentVariableW(L"MARWANOS_SETUP_HOST_DIRECTORY", host_directory, 32768);
+    GetEnvironmentVariableW(L"PC1_SETUP_DESTINATION", default_destination, 32768);
+    GetEnvironmentVariableW(L"PC1_SETUP_HOST_DIRECTORY", host_directory, 32768);
     wchar_t command[32768];
     wchar_t inno[2] = {0};
-    int identified_inno = GetEnvironmentVariableW(L"MARWANOS_SETUP_INNO", inno, 2) == 1 && inno[0] == L'1';
+    int identified_inno = GetEnvironmentVariableW(L"PC1_SETUP_INNO", inno, 2) == 1 && inno[0] == L'1';
     if (!installer_command(command, 32768, argv[1], identified_inno)) return 64;
     STARTUPINFOW startup = {.cb = sizeof(startup)};
     PROCESS_INFORMATION process = {0};

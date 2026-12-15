@@ -13,7 +13,7 @@ import unittest
 from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location("local_manager", Path(__file__).resolve().parents[1] /
-    "os/files/usr/lib/marwanos/windows/manager.py")
+    "os/files/usr/lib/pc1/windows/manager.py")
 manager = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(manager)
 
@@ -41,7 +41,7 @@ class LocalSetupTests(unittest.TestCase):
         self.runner.write_text('''#!/usr/bin/env python3
 import json, os, pathlib, sys, time
 p = pathlib.Path(os.environ['WINEPREFIX'])
-(p / 'invocation.json').write_text(json.dumps({'argv': sys.argv[1:], 'cwd': os.getcwd(), 'display': os.getenv('DISPLAY'), 'wayland': os.getenv('WAYLAND_DISPLAY'), 'sibling': pathlib.Path('setup.bin').exists(), 'destination': os.getenv('MARWANOS_SETUP_DESTINATION'), 'inno': os.getenv('MARWANOS_SETUP_INNO')}))
+(p / 'invocation.json').write_text(json.dumps({'argv': sys.argv[1:], 'cwd': os.getcwd(), 'display': os.getenv('DISPLAY'), 'wayland': os.getenv('WAYLAND_DISPLAY'), 'sibling': pathlib.Path('setup.bin').exists(), 'destination': os.getenv('PC1_SETUP_DESTINATION'), 'inno': os.getenv('PC1_SETUP_INNO')}))
 if os.getenv('HANG_SETUP'):
     subprocess = __import__('subprocess')
     child = subprocess.Popen(['/bin/sleep', '60'])
@@ -66,9 +66,9 @@ if os.getenv('FINISHED_GUIDED'):
 sys.exit(int(os.getenv('SETUP_EXIT', '0')))
 ''')
         self.runner.chmod(0o755)
-        self.env = dict(os.environ, MARWANOS_WINDOWS_HOME=str(self.base),
+        self.env = dict(os.environ, PC1_WINDOWS_HOME=str(self.base),
                         HOME=str(self.root),
-                        MARWANOS_WINDOWS_RUNTIME=str(self.runner), FIXTURE_EXE=str(self.source),
+                        PC1_WINDOWS_RUNTIME=str(self.runner), FIXTURE_EXE=str(self.source),
                         DISPLAY=":fixture-tv", WAYLAND_DISPLAY="wayland-fixture")
 
     def run_setup(self, key="local-test", source=None, command="setup", **env):
@@ -99,7 +99,7 @@ sys.exit(int(os.getenv('SETUP_EXIT', '0')))
         self.assertEqual(entry['prefix'], str(self.base / 'prefixes/local-test'))
 
     def profile_store(self, active):
-        store = self.root / '.local/share/marwanos/profiles'
+        store = self.root / '.local/share/pc1/profiles'
         store.mkdir(parents=True)
         (store / 'users.json').write_text(json.dumps({'schema_version': 1, 'active': active, 'users': [
             {'id': 'owner', 'name': 'Original'}, {'id': 'user-' + 'a' * 32, 'name': 'Alice'}]}))
@@ -116,7 +116,7 @@ sys.exit(int(os.getenv('SETUP_EXIT', '0')))
             self.assertEqual(binding, {'profile': alice})
 
     def test_unreadable_profiles_fail_setup_without_running_it(self):
-        store = self.root / '.local/share/marwanos/profiles'
+        store = self.root / '.local/share/pc1/profiles'
         store.mkdir(parents=True)
         (store / 'users.json').write_text('{"schema_version": 1}')
         self.assertEqual(self.run_setup().returncode, 1)
@@ -177,7 +177,7 @@ sys.exit(int(os.getenv('SETUP_EXIT', '0')))
     def test_successful_guided_game_is_published_when_bridge_finishes(self):
         bridge = self.root / 'bridge.exe'
         bridge.write_bytes(pe())
-        result = self.run_setup(command='guided', MARWANOS_SETUP_BRIDGE=str(bridge),
+        result = self.run_setup(command='guided', PC1_SETUP_BRIDGE=str(bridge),
                                 SINGLE_SETUP='1', FINISHED_GUIDED='1')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.job()['status'], 'done')
@@ -270,7 +270,7 @@ sys.exit(int(os.getenv('SETUP_EXIT', '0')))
         self.source.write_bytes(pe() + b'Inno Setup Setup Data (6.0.0)')
         bridge = self.root / 'setup bridge.exe'
         bridge.write_bytes(pe())
-        result = self.run_setup(command='guided', MARWANOS_SETUP_BRIDGE=str(bridge))
+        result = self.run_setup(command='guided', PC1_SETUP_BRIDGE=str(bridge))
         self.assertEqual(result.returncode, 0, result.stderr)
         prefix = self.base / 'prefixes/local-test'
         invocation = manager.read_json(prefix / 'invocation.json', {})
@@ -282,7 +282,7 @@ sys.exit(int(os.getenv('SETUP_EXIT', '0')))
     def test_guided_setup_preserves_source_and_siblings_on_a_hidden_display(self):
         bridge = self.root / 'setup bridge.exe'
         bridge.write_bytes(pe())
-        result = self.run_setup(command='guided', MARWANOS_SETUP_BRIDGE=str(bridge))
+        result = self.run_setup(command='guided', PC1_SETUP_BRIDGE=str(bridge))
         self.assertEqual(result.returncode, 0, result.stderr)
         invocation = manager.read_json(self.base / 'prefixes/local-test/invocation.json', {})
         ui = self.base / 'setup-ui/local-test'
@@ -299,7 +299,7 @@ sys.exit(int(os.getenv('SETUP_EXIT', '0')))
         self.assertFalse((self.base / 'running/local-test.json').exists())
 
     def test_guided_setup_without_bridge_fails_before_running_installer(self):
-        result = self.run_setup(command='guided', MARWANOS_SETUP_BRIDGE=str(self.root / 'missing.exe'))
+        result = self.run_setup(command='guided', PC1_SETUP_BRIDGE=str(self.root / 'missing.exe'))
         self.assertEqual(result.returncode, 1)
         self.assertEqual(self.job()['status'], 'failed')
         self.assertFalse((self.base / 'prefixes/local-test/invocation.json').exists())
@@ -307,7 +307,7 @@ sys.exit(int(os.getenv('SETUP_EXIT', '0')))
     def test_guided_finish_does_not_wait_for_installed_background_services(self):
         bridge = self.root / 'bridge.exe'
         bridge.write_bytes(pe())
-        result = self.run_setup(command='guided', MARWANOS_SETUP_BRIDGE=str(bridge), FINISHED_GUIDED='1')
+        result = self.run_setup(command='guided', PC1_SETUP_BRIDGE=str(bridge), FINISHED_GUIDED='1')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.job()['status'], 'select')
         self.assertEqual(self.job()['exit_code'], 0)
