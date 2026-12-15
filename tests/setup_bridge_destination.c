@@ -1,6 +1,6 @@
 /* Exercises directory defaults and recognition of the native speaker control. */
 #define wmain setup_bridge_main
-#include "../os/files/usr/lib/marwanos/windows/setup_bridge.c"
+#include "../os/files/usr/lib/pc1/windows/setup_bridge.c"
 #undef wmain
 
 static int check_wix_controls(void) {
@@ -70,7 +70,7 @@ int wmain(void) {
     int failures = 0;
     failures += check_wix_controls();
     wchar_t writable[2] = {0};
-    if (GetEnvironmentVariableW(L"MARWANOS_SETUP_TEST_WRITABLE", writable, 2) == 1 && writable[0] == L'1') {
+    if (GetEnvironmentVariableW(L"PC1_SETUP_TEST_WRITABLE", writable, 2) == 1 && writable[0] == L'1') {
         wchar_t temporary[MAX_PATH];
         if (!GetTempFileNameW(default_destination, L"pc1", 0, temporary)) failures++;
         else {

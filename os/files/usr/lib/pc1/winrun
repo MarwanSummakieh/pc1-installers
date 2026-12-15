@@ -22,8 +22,8 @@
 
 set -uo pipefail
 
-TAG=marwanos-winrun
-INDEX="${MARWANOS_WINDOWS_INDEX:-/run/marwanos/windows.tsv}"
+TAG=pc1-winrun
+INDEX="${PC1_WINDOWS_INDEX:-/run/pc1/windows.tsv}"
 
 info() { printf '<6>%s: %s\n' "$TAG" "$*" >&2; }
 err()  { printf '<3>%s: %s\n' "$TAG" "$*" >&2; }
@@ -44,7 +44,7 @@ err()  { printf '<3>%s: %s\n' "$TAG" "$*" >&2; }
 # home the first time it runs; upstream's design, not this project's choice.
 # A machine that has never been online will fail its first Windows game and
 # succeed afterwards.
-RUNTIME="${MARWANOS_WINDOWS_RUNTIME:-umu-run}"
+RUNTIME="${PC1_WINDOWS_RUNTIME:-umu-run}"
 
 slug="${1:-}"
 if [ -z "$slug" ]; then
@@ -83,7 +83,7 @@ if ! command -v "$RUNTIME" >/dev/null 2>&1; then
     # did not happen, and on a machine with no console this line in the journal
     # is the only explanation anybody will ever get. It names the fix.
     err "no Windows runtime: '$RUNTIME' is not installed, so '$slug' cannot start"
-    err "the image ships umu-run; set MARWANOS_WINDOWS_RUNTIME to override it"
+    err "the image ships umu-run; set PC1_WINDOWS_RUNTIME to override it"
     exit 1
 fi
 

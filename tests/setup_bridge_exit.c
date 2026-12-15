@@ -5,7 +5,7 @@
  * only its own fixture with WM_NULL. Production action must queue Close and
  * obtain the child's actual exit code, never guess success from missing UI. */
 #define wmain setup_bridge_main
-#include "../os/files/usr/lib/marwanos/windows/setup_bridge.c"
+#include "../os/files/usr/lib/pc1/windows/setup_bridge.c"
 #undef wmain
 
 static HWND fixture_dialog;
