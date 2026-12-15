@@ -371,9 +371,7 @@ resume/close cycle. No success is inferred from an empty dialog. See the dated
 [acceptance record](acceptance-20261006.md) for the baked-image retest and hardware
 limits.
 
-The `build` workflow publishes `ghcr.io/marwansummakieh/marwanos:latest` plus
-a dated version tag. Wait for its Push step to succeed, then run
-`sudo bootc upgrade` on the bench. Before rebooting, disable an existing
+Update the OS image on the bench first. Before rebooting, disable an existing
 `/var/marwanos/dev-shell/marwanos-shell` override by removing its executable bit:
 `sudo chmod a-x /var/marwanos/dev-shell/marwanos-shell` (only if that file exists).
 The session then uses the shell and helper shipped together in the OS image.
