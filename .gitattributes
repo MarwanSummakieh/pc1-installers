@@ -3,10 +3,9 @@
 # os/files/ is copied verbatim into the OS image.
 #
 # Without this, git's autocrlf would hand out CRLF on checkout, and a script with
-# a trailing \r in its shebang fails as "bad interpreter" while a systemd or bootc
+# a trailing \r in its shebang fails as "bad interpreter" while a systemd
 # config with CRLF is parsed wrong or silently ignored. We already lost time to
-# exactly this failure mode once, via a CRLF-terminated SSH key that made
-# bootc-image-builder reject its own TOML.
+# exactly this failure mode once, via a CRLF-terminated SSH key.
 
 * text=auto eol=lf
 
@@ -15,7 +14,6 @@
 *.toml      text eol=lf
 *.conf      text eol=lf
 *.yml       text eol=lf
-Containerfile text eol=lf
 
 # Disk images, archives and artwork must never be touched.
 *.vhdx      binary
