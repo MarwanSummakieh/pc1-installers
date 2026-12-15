@@ -15,7 +15,7 @@ from unittest.mock import patch
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location("windows_icons_manager", ROOT / "os/files/usr/lib/marwanos/windows/manager.py")
+SPEC = importlib.util.spec_from_file_location("windows_icons_manager", ROOT / "os/files/usr/lib/pc1/windows/manager.py")
 manager = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(manager)
 
@@ -191,7 +191,7 @@ class WindowsIconTests(unittest.TestCase):
     def test_icon_cli_extracts_without_installing_or_running_an_application(self):
         self.executable.write_bytes(icon_executable())
         result = subprocess.run([sys.executable, str(manager.__file__), "icon", "legacy-example", str(self.executable)],
-                                env=dict(os.environ, MARWANOS_WINDOWS_HOME=str(self.base)),
+                                env=dict(os.environ, PC1_WINDOWS_HOME=str(self.base)),
                                 text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(Path(result.stdout.strip()).is_file())
@@ -199,7 +199,7 @@ class WindowsIconTests(unittest.TestCase):
         self.assertFalse((self.base / "prefixes").exists())
         self.executable.write_bytes(b"not an application")
         missing = subprocess.run([sys.executable, str(manager.__file__), "icon", "legacy-missing", str(self.executable)],
-                                 env=dict(os.environ, MARWANOS_WINDOWS_HOME=str(self.base)),
+                                 env=dict(os.environ, PC1_WINDOWS_HOME=str(self.base)),
                                  text=True, capture_output=True)
         self.assertEqual(missing.returncode, 0, missing.stderr)
         self.assertEqual(missing.stdout.strip(), "")

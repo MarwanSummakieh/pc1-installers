@@ -17,7 +17,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location("windows_manager", ROOT / "os/files/usr/lib/marwanos/windows/manager.py")
+SPEC = importlib.util.spec_from_file_location("windows_manager", ROOT / "os/files/usr/lib/pc1/windows/manager.py")
 manager = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(manager)
 
@@ -188,7 +188,7 @@ else:
 
     def test_launch_and_stop_reap_the_running_application(self):
         self.run_success()
-        env = dict(os.environ, MARWANOS_WINDOWS_HOME=str(self.worker.base), MARWANOS_WINDOWS_RUNTIME=str(self.runner))
+        env = dict(os.environ, PC1_WINDOWS_HOME=str(self.worker.base), PC1_WINDOWS_RUNTIME=str(self.runner))
         process = subprocess.Popen([sys.executable, str(manager.__file__), "launch", "example"], env=env)
         self.addCleanup(lambda: process.kill() if process.poll() is None else None)
         running = self.worker.base / "running/example.json"
