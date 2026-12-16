@@ -42,18 +42,12 @@ static uint32_t fingerprint;
 static wchar_t default_destination[32768], host_directory[32768];
 static HWND destination_fields[MAX_CONTROLS];
 static int destination_count;
-static int fitgirl_source;
-
-static int fitgirl_name(const wchar_t *name) {
-    for (const wchar_t *p = name; *p; p++)
-        if (!_wcsnicmp(p, L"fitgirl", 7)) return 1;
-    return 0;
-}
+static int inno_source;
 
 static int directory_field(Control *c) {
     /* Inno's destination field is an absolute path, unlike its Start Menu edit.
-     * This FitGirl build uses TEdit for the same destination control. */
-    return (!_wcsicmp(c->cls, L"TNewEdit") || (fitgirl_source && !_wcsicmp(c->cls, L"TEdit"))) && wcslen(c->text) > 3
+     * Some Inno builds use a plain TEdit for the same destination control. */
+    return (!_wcsicmp(c->cls, L"TNewEdit") || (inno_source && !_wcsicmp(c->cls, L"TEdit"))) && wcslen(c->text) > 3
         && c->text[1] == L':' && (c->text[2] == L'\\' || c->text[2] == L'/');
 }
 static void default_directory(Control *c) {
@@ -66,7 +60,7 @@ static void default_directory(Control *c) {
     wchar_t path[32768];
     const wchar_t *leaf = wcsrchr(c->text, L'\\');
     leaf = leaf ? leaf + 1 : L"";
-    /* Retain the repack's own game folder name, never its drive default. */
+    /* Retain the installer's own game folder name, never its drive default. */
     if (!*leaf || !_wcsicmp(leaf, L"Games") || !_wcsicmp(leaf, L"Program Files")
             || !_wcsicmp(leaf, L"Program Files (x86)")) leaf = L"";
     swprintf(path, 32768, L"%ls%ls%ls", default_destination, *leaf ? L"\\" : L"", leaf);
@@ -134,10 +128,10 @@ static int contains(const wchar_t *text, const wchar_t *part) {
     return wcsstr(text, part) != NULL;
 }
 static int music_button(Control *c) {
-    /* The verified FitGirl speaker is an unnamed Win32 Button at the left of
+    /* Inno's music toggle is an unnamed square Win32 Button at the left of
      * the footer. Do not relabel arbitrary unnamed controls in other setups. */
     RECT parent;
-    if (!fitgirl_source || _wcsicmp(c->cls, L"Button") || *c->text
+    if (!inno_source || _wcsicmp(c->cls, L"Button") || *c->text
             || strcmp(c->kind, "button") || !GetWindowRect(page, &parent)) return 0;
     int width = c->rect.right - c->rect.left, height = c->rect.bottom - c->rect.top;
     return width >= 20 && width <= 64 && height >= 20 && height <= 64
@@ -477,12 +471,12 @@ static void action(const wchar_t *path) {
 int wmain(int argc, wchar_t **argv) {
     if (argc != 4) return 64;
     CoInitialize(NULL);
-    fitgirl_source = fitgirl_name(argv[1]);
     GetEnvironmentVariableW(L"PC1_SETUP_DESTINATION", default_destination, 32768);
     GetEnvironmentVariableW(L"PC1_SETUP_HOST_DIRECTORY", host_directory, 32768);
     wchar_t command[32768];
     wchar_t inno[2] = {0};
     int identified_inno = GetEnvironmentVariableW(L"PC1_SETUP_INNO", inno, 2) == 1 && inno[0] == L'1';
+    inno_source = identified_inno;
     if (!installer_command(command, 32768, argv[1], identified_inno)) return 64;
     STARTUPINFOW startup = {.cb = sizeof(startup)};
     PROCESS_INFORMATION process = {0};
