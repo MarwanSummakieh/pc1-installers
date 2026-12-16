@@ -45,7 +45,7 @@ Each new interactive installation owns a folder under `~/Games/<attempt-id>`.
 Its `C:\Games` directory maps to that folder, so `C:\Games\Game Name` installs
 the files in `~/Games/<attempt-id>/Game Name`. Before opening setup, the helper
 creates this folder and verifies it can write through the `C:\Games` mapping.
-Identified Inno/FitGirl installers start with `C:\Games` selected using `/DIR`,
+Identified Inno installers start with `C:\Games` selected using `/DIR`,
 including controller setup, so their original drive default cannot cause an
 invalid-location prompt before the destination page. Controller setup also
 initializes the destination field if the installer replaces that launch default.
@@ -103,23 +103,20 @@ Standard buttons, edits, combos and accessible checkbox/radio children have nati
 rows. The wizard uses a page heading and scrollable content panel with a fixed
 horizontal Back / Next or Install / Cancel footer. D-pad Up/Down moves through
 options and into the footer; Left/Right moves between footer actions; A activates
-the real control, and B uses Back. FitGirl's RAM limit, language/component choices,
+the real control, and B uses Back. An installer's RAM limit, language/component choices,
 runtime installers, shortcut choices, verification and finish-page actions stay in
-the live page's order and retain their actual state when present. No repack-specific
+the live page's order and retain their actual state when present. No installer-specific
 options are invented or automatically accepted.
-The FitGirl speaker button is labelled **Installer music** in the footer. Select
+An Inno installer's icon-only speaker button is labelled **Installer music** in the footer. Select
 it with the D-pad and press A to mute or unmute; the button preserves the native
 speaker graphic. That graphic can lag behind playback in this installer, so it
-is not presented as a separate checked on/off switch. The bridge recognizes the verified icon-only footer
-button in FitGirl-named installer sources and uses its own mouse handler on the
+is not presented as a separate checked on/off switch. The bridge recognizes the icon-only footer
+button in identified Inno installers and uses its own mouse handler on the
 private setup display. It does not invent a switch for installers without that
 control or change system-wide volume. Unknown icon-only buttons retain their
 existing handling.
 
-A music-only acceptance test used the real TEKKEN 8 FitGirl welcome page in a
-temporary prefix and private display, without advancing into installation.
-Playback-output measurements confirmed five successive presses alternated
-between silence and audible playback. Controller fixtures also verify that A
+Controller fixtures verify that A
 addresses the speaker control without pressing Next, that Left/Right includes
 it in the footer, and that music remains available on an unsupported page.
 Older Inno Setup `TNewCheckListBox` controls retain their rendered options in
